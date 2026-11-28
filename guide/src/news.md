@@ -3,6 +3,8 @@
 ## master
 
 - Resolves: gh#638 main activity: indicate if the sleep has notes
+- Resolves: gh#510 calendar: fix export and import deduplication (@TerribleTurtle)
+- Resolves: gh#593 main activity: restore Do Not Disturb when stopping sleep (@TerribleTurtle)
 
 ## 26.8.2
 
