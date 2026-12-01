@@ -12,7 +12,6 @@ import android.app.NotificationManager.INTERRUPTION_FILTER_ALL
 import android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.Build
 import android.os.Looper
 import android.view.View
 import android.widget.LinearLayout
@@ -33,7 +32,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.util.ReflectionHelpers
 
 /**
  * Tests for MainActivity, run on the JVM with Robolectric.
@@ -205,9 +203,9 @@ class MainActivityTest {
     }
 
     @Test
+    @Config(sdk = [34])
     fun testDndRestoredAfterRecreate() {
         // Given DND enabled on Android 14 with alarms-only mode active:
-        ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", 34)
         setupDnd(INTERRUPTION_FILTER_ALARMS)
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         idle()
@@ -239,9 +237,9 @@ class MainActivityTest {
     }
 
     @Test
+    @Config(sdk = [34])
     fun testDndDropsStaleSavedFilter() {
         // Given enable_dnd disabled on Android 14 with a stale saved filter:
-        ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", 34)
         setupDnd(INTERRUPTION_FILTER_ALL, enabled = false)
         preferences.edit().putInt("current_dnd", INTERRUPTION_FILTER_PRIORITY).commit()
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
