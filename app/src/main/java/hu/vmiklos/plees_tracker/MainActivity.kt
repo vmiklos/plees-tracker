@@ -228,6 +228,10 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         recyclerView.itemAnimator = DefaultItemAnimator()
         recyclerView.adapter = sleepsAdapter
 
+        preferences.liveDataBoolean("show_awake_for", false).observe(this) {
+            sleepsAdapter.notifyItemRangeChanged(0, sleepsAdapter.itemCount, Unit)
+        }
+
         // Enable separators between sleep items.
         val dividerItemDecoration = DividerItemDecoration(
             recyclerView.context,

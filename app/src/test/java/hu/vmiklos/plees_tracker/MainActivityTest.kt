@@ -254,6 +254,35 @@ class MainActivityTest {
         // Then the stale saved filter is dropped and DND stays off:
         assertEquals(INTERRUPTION_FILTER_ALL, notificationManager.currentInterruptionFilter)
     }
+
+    @Test
+    fun testShowAwakeForLiveRefresh() {
+        // Given two sleeps with show_awake_for disabled by default:
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        createSleep()
+        createSleep()
+        idle()
+        val recyclerView = activity.findViewById<RecyclerView>(R.id.sleeps)
+        val ids = listOf(R.id.wake_time_image, R.id.wake_time_header, R.id.wake_item_duration)
+        val assertAwakeVisibility = { expected: Int ->
+            for (pos in 0..1) {
+                val holder = recyclerView.findViewHolderForAdapterPosition(pos)
+                    ?: throw AssertionError("no view holder")
+                for (id in ids) {
+                    assertEquals(expected, holder.itemView.findViewById<View>(id).visibility)
+                }
+            }
+        }
+        assertAwakeVisibility(View.GONE)
+
+        // When enabling and disabling show_awake_for, then both sleep cards update live:
+        preferences.edit().putBoolean("show_awake_for", true).commit()
+        idle()
+        assertAwakeVisibility(View.VISIBLE)
+        preferences.edit().putBoolean("show_awake_for", false).commit()
+        idle()
+        assertAwakeVisibility(View.GONE)
+    }
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

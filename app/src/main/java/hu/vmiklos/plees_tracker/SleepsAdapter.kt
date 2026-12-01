@@ -99,10 +99,13 @@ class SleepsAdapter(
                 DataModel.getCompactView()
             )
             holder.durationWake.text = durationWakeText
+            holder.durationWakeImage.visibility = View.VISIBLE
+            holder.durationWakeHeader.visibility = View.VISIBLE
+            holder.durationWake.visibility = View.VISIBLE
         } else {
             holder.durationWakeImage.visibility = View.GONE
             holder.durationWakeHeader.visibility = View.GONE
-            holder.durationWakeImage.visibility = View.GONE
+            holder.durationWake.visibility = View.GONE
         }
 
         if (preferences.getBoolean("show_rating", false)) {
