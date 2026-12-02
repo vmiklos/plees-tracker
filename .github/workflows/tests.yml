@@ -20,6 +20,13 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: 21
+    - name: cache Robolectric and Gradle dependencies
+      uses: actions/cache@v6.1.0
+      with:
+        path: |
+          ~/.m2/repository/org/robolectric
+          ~/.gradle/caches/modules-2
+        key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle') }}
     - name: run tests
       run: tools/ci-build.sh
       env:
