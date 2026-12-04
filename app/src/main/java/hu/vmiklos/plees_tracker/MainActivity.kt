@@ -10,7 +10,6 @@ import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -569,7 +568,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
     // Schedule two daily repeating alarms (one for bedtime and one for wakeup)
     private fun scheduleReminders(bedHour: Int, bedMinute: Int, wakeHour: Int, wakeMinute: Int) {
-        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val alarmManager = getSystemService(ALARM_SERVICE) as AlarmManager
 
         // Schedule bedtime alarm
         val bedTimeCalendar = Calendar.getInstance().apply {
@@ -625,7 +624,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun cancelReminders() {
-        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val alarmManager = getSystemService(ALARM_SERVICE) as AlarmManager
         val bedIntent = Intent(this, ReminderReceiver::class.java).apply {
             putExtra("reminder_type", "bedtime")
         }
