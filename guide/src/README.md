@@ -2,7 +2,7 @@
 
 plees-tracker is a simple sleep tracker for your Android phone.
 
-The latest version is v26.8.2, released on 2026-11-21.
+The latest version is v26.8.3, released on 2026-12-21.
 
 ## Description
 
