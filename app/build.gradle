@@ -39,8 +39,8 @@ android {
         applicationId "hu.vmiklos.plees_tracker"
         minSdkVersion 24
         targetSdkVersion 37
-        versionCode 68
-        versionName "26.8.2"
+        versionCode 69
+        versionName "26.8.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         javaCompileOptions {
             annotationProcessorOptions {

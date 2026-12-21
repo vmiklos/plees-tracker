@@ -1,3 +1,4 @@
-- Add Swedish translation and store metadata (@NickWick13)
-- Resolves: gh#623 trigger automatic backup on changing sleep rating
-- Update Spanish translation (@PedroFlores199)
+- Resolves: gh#638 main activity: indicate if the sleep has notes
+- Resolves: gh#510 calendar: fix export and import deduplication (@TerribleTurtle)
+- Resolves: gh#593 main activity: restore Do Not Disturb when stopping sleep (@TerribleTurtle)
+- Part of: gh#594 main activity: apply the "show awake duration" setting without app restart (@TerribleTurtle)

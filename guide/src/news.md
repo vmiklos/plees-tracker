@@ -1,6 +1,6 @@
 # Changelog
 
-## master
+## 26.8.3
 
 - Resolves: gh#638 main activity: indicate if the sleep has notes
 - Resolves: gh#510 calendar: fix export and import deduplication (@TerribleTurtle)
