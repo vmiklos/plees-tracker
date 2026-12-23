@@ -1,5 +1,9 @@
 # Changelog
 
+## master
+
+- Resolves: gh#616 sleep activity: add a 'now' button to the time picker
+
 ## 26.8.3
 
 - Resolves: gh#638 main activity: indicate if the sleep has notes
