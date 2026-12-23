@@ -188,7 +188,9 @@ Upon ceasing sleep tracking, the DND setting you had enabled prior to initiating
 ## Sleep activity
 
 The sleep activity allows modifying the start,  stop time or rating of a single recorded sleep,
-which is useful if you want to update the recorded timestamps to better match reality.
+which is useful if you want to update the recorded timestamps to better match reality. The time
+picker has a "Now" button that fills in the current time, useful e.g. when you meant to wake up but
+fell back asleep.
 
 You can also take a multi-line plain text note for the sleep there.
 

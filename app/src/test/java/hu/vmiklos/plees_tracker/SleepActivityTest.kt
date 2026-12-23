@@ -17,6 +17,7 @@ import androidx.preference.PreferenceManager
 import androidx.room.Room
 import java.util.Calendar
 import java.util.concurrent.Executor
+import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -59,10 +60,10 @@ class SleepActivityTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
-    private fun createSleep(): Int {
+    private fun createSleep(startHour: Int = 9): Int {
         val sleep = Sleep()
         val start = Calendar.getInstance()
-        start.set(Calendar.HOUR_OF_DAY, 9)
+        start.set(Calendar.HOUR_OF_DAY, startHour)
         sleep.start = start.timeInMillis
         val stop = Calendar.getInstance()
         stop.set(Calendar.HOUR_OF_DAY, 23)
@@ -99,6 +100,46 @@ class SleepActivityTest {
         )
         assertEquals(
             "22:00",
+            activity.findViewById<TextView>(R.id.sleep_stop_time).text.toString()
+        )
+    }
+
+    @Test
+    fun testNowButton() {
+        // Given a sleep and its stop time picker:
+        val sid = createSleep(startHour = 0)
+        val intent = Intent(context, SleepActivity::class.java).putExtra("sid", sid)
+        val activity = Robolectric.buildActivity(SleepActivity::class.java, intent).setup().get()
+        idle()
+        activity.findViewById<TextView>(R.id.sleep_stop_time).performClick()
+        idle()
+        val dialog = ShadowDialog.getLatestDialog() as TimePickerDialog
+        dialog.updateTime(1, 2)
+
+        // When pressing the Now button:
+        val now = Calendar.getInstance()
+        val nowButton = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+        // Without the accompanying fix in place, this test would have failed with:
+        // - Expected: Now
+        // - Actual  : <empty>
+        // i.e. the time picker dialog had no "Now" button to fill in the current time.
+        assertEquals("Now", nowButton.text.toString())
+        nowButton.performClick()
+
+        // Then the picker moves to the current time without closing:
+        assertTrue(dialog.isShowing)
+        val hour = shadowOf(dialog).hourOfDay
+        val minute = shadowOf(dialog).minute
+        val expected = now[Calendar.HOUR_OF_DAY] * 60 + now[Calendar.MINUTE]
+        assertTrue(abs(hour * 60 + minute - expected) <= 1)
+
+        // When confirming the dialog:
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+
+        // Then the stop time is updated to the picked current time:
+        assertEquals(
+            String.format("%02d:%02d", hour, minute),
             activity.findViewById<TextView>(R.id.sleep_stop_time).text.toString()
         )
     }
