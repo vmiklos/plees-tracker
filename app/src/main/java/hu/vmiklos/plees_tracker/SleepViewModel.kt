@@ -6,6 +6,7 @@
 
 package hu.vmiklos.plees_tracker
 
+import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.ContentResolver
@@ -113,7 +114,7 @@ class SleepViewModel : ViewModel() {
             val dateTime = Calendar.getInstance()
             dateTime.time = if (isStart) Date(sleep.start) else Date(sleep.stop)
 
-            TimePickerDialog(
+            val dialog = TimePickerDialog(
                 activity,
                 { _/*view*/, hourOfDay, minute ->
                     dateTime[Calendar.HOUR_OF_DAY] = hourOfDay
@@ -134,7 +135,18 @@ class SleepViewModel : ViewModel() {
                 },
                 dateTime[Calendar.HOUR_OF_DAY], dateTime[Calendar.MINUTE],
                 /*is24HourView=*/DateFormat.is24HourFormat(activity)
-            ).show()
+            )
+
+            fun setNow() {
+                val now = Calendar.getInstance()
+                dialog.updateTime(now[Calendar.HOUR_OF_DAY], now[Calendar.MINUTE])
+            }
+
+            dialog.setButton(AlertDialog.BUTTON_NEUTRAL, context.getString(R.string.now)) { _, _ ->
+                setNow()
+            }
+            dialog.show()
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { setNow() }
         }
     }
 
