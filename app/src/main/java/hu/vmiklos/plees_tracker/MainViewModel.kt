@@ -27,17 +27,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val preferences = PreferenceManager.getDefaultSharedPreferences(application)
 
     val durationSleepsLive: LiveData<List<Sleep>> =
-        preferences.liveData("dashboard_duration", "0").switchMap { durationStr ->
-            val duration = durationStr?.toInt() ?: 0
-            val date = if (duration == 0) {
-                Date(0)
-            } else {
-                val cal = Calendar.getInstance()
-                cal.add(Calendar.DATE, duration)
-                cal.time
+        preferences.liveData("dashboard_duration", DEFAULT_DASHBOARD_DURATION)
+            .switchMap { durationStr ->
+                val duration = durationStr?.toInt() ?: 0
+                val date = if (duration == 0) {
+                    Date(0)
+                } else {
+                    val cal = Calendar.getInstance()
+                    cal.add(Calendar.DATE, duration)
+                    cal.time
+                }
+                DataModel.getSleepsAfterLive(date)
             }
-            DataModel.getSleepsAfterLive(date)
-        }
 
     fun stopSleep(context: Context, cr: ContentResolver) {
         viewModelScope.launch {
@@ -87,6 +88,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             DataModel.deleteAllSleep()
         }
+    }
+
+    companion object {
+        const val DEFAULT_DASHBOARD_DURATION = "-7"
     }
 }
 

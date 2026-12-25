@@ -80,6 +80,22 @@ class MainActivityTest {
         }
     }
 
+    private fun addSleep(daysAgo: Int, hours: Int) {
+        val sleep = Sleep()
+        val cal = Calendar.getInstance()
+        cal.add(Calendar.DATE, -daysAgo)
+        cal.set(Calendar.HOUR_OF_DAY, 8)
+        cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
+        sleep.start = cal.timeInMillis
+        cal.add(Calendar.HOUR, hours)
+        sleep.stop = cal.timeInMillis
+        runBlocking {
+            DataModel.database.sleepDao().insert(sleep)
+        }
+    }
+
     @Test
     fun testCreate() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
@@ -251,6 +267,41 @@ class MainActivityTest {
 
         // Then the stale saved filter is dropped and DND stays off:
         assertEquals(INTERRUPTION_FILTER_ALL, notificationManager.currentInterruptionFilter)
+    }
+
+    @Test
+    fun testDashboardDurationDefaultFiltersLastWeek() {
+        // Given 6 sleeps within the last 7 days (7 hours each) and 2 older sleeps (8 hours each),
+        // with no dashboard_duration preference set (cold start):
+        preferences.edit().remove("dashboard_duration").commit()
+        DataModel.database.clearAllTables()
+        for (daysAgo in 0..5) {
+            addSleep(daysAgo, 7)
+        }
+        addSleep(10, 8)
+        addSleep(12, 8)
+
+        // When starting MainActivity:
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        idle()
+
+        // Then the dashboard header and stats both cover only the last week:
+        assertEquals(
+            context.getString(R.string.dashboard, "Last week"),
+            activity.findViewById<TextView>(R.id.dashboard_header).text.toString()
+        )
+        // Without the accompanying fix in place, this test would have failed with:
+        // - Expected: 6
+        // - Actual  : 8
+        // i.e. the stats used the all-time default, while the header used the last-week default.
+        assertEquals(
+            "6",
+            activity.findViewById<TextView>(R.id.fragment_stats_sleeps).text.toString()
+        )
+        assertEquals(
+            "7:00",
+            activity.findViewById<TextView>(R.id.fragment_stats_daily).text.toString()
+        )
     }
 
     @Test
