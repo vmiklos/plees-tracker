@@ -10,6 +10,7 @@ import java.io.StringReader
 import java.util.ArrayList
 import java.util.Calendar
 import java.util.Date
+import java.util.TimeZone
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -173,6 +174,37 @@ class DataModelUnitTest {
             "8:00:00",
             DataModel.getSleepDurationDailyStat(sleeps, false, false, func)
         )
+    }
+
+    @Test
+    fun testGetSleepDurationDailyStatDaylightSaving() {
+        // Given 8 hours on each day of a week, daylight saving time starts on 29th:
+        val defaultTimeZone = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Budapest"))
+        try {
+            val sleeps = ArrayList<Sleep>()
+            val calendar = Calendar.getInstance()
+            calendar.timeInMillis = 0
+            for (day in 25..31) {
+                val sleep = Sleep()
+                calendar.set(2026, Calendar.MARCH, day, 8, 0, 0)
+                sleep.stop = calendar.timeInMillis
+                sleep.start = sleep.stop - 8 * 3600 * 1000
+                sleeps.add(sleep)
+            }
+
+            // When calculating the average of the daily sums:
+            val func = DataModel.StatFunction.AVERAGE
+            val actual = DataModel.getSleepDurationDailyStat(sleeps, false, false, func)
+
+            // Then make sure that all 7 days are counted:
+            // Without the accompanying fix in place, this test would have failed with:
+            // expected:<[8:0]0:00> but was:<[9:2]0:00>
+            // i.e. the sum was divided by 6.
+            assertEquals("8:00:00", actual)
+        } finally {
+            TimeZone.setDefault(defaultTimeZone)
+        }
     }
 
     @Test
