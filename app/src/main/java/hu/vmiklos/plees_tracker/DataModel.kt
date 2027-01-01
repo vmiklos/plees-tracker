@@ -40,6 +40,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
 import kotlin.math.roundToLong
 import kotlinx.coroutines.Dispatchers
@@ -778,7 +779,9 @@ object DataModel {
             val stopDate = Calendar.getInstance()
             stopDate.timeInMillis = sleep.stop
 
-            val day = Calendar.getInstance()
+            // Key days in UTC, where each day is 24 hours long: a local day is only 23 hours long
+            // when daylight saving time starts.
+            val day = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
             day.timeInMillis = 0
             val startYear = stopDate.get(Calendar.YEAR)
             day.set(Calendar.YEAR, startYear)
